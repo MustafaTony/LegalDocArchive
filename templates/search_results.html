@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Search — LegalDoc Archive{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Search Archive</h1>
+    <div class="page-subtitle">Full-text search across document titles and summaries</div>
+  </div>
+</div>
+
+<!-- Search Form -->
+<div class="form-card mb-4">
+  <form action="{{ url_for('main.search') }}" method="GET">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label"><i class="bi bi-search me-1"></i>Keyword</label>
+        <input type="text" name="q" class="form-control"
+               placeholder="Search by title or summary…"
+               value="{{ query }}" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label"><i class="bi bi-folder2 me-1"></i>Filter by Category</label>
+        <select name="category_id" class="form-select">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}"
+              {% if selected_category == cat.id|string %}selected{% endif %}>
+              {{ cat.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-gold w-100">
+          <i class="bi bi-search me-1"></i>Search
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Results -->
+{% if query %}
+  <div class="doc-table-wrap">
+    <div class="table-header">
+      <h5>
+        <i class="bi bi-search me-2" style="color:var(--gold);"></i>
+        Results for "<strong>{{ query }}</strong>"
+      </h5>
+      <small class="text-muted">{{ results|length }} match{% if results|length != 1 %}es{% endif %} found</small>
+    </div>
+
+    {% if results %}
+    <div class="table-responsive">
+      <table class="table doc-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Uploaded by</th>
+            <th>Date</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for doc in results %}
+          <tr>
+            <td class="text-muted" style="font-size:.8rem;">{{ doc.id }}</td>
+            <td>
+              <a href="{{ url_for('main.document_detail', doc_id=doc.id) }}" class="doc-title-link">
+                {{ doc.title }}
+              </a>
+              {% if doc.summary %}
+              <div class="text-muted mt-1" style="font-size:.78rem;max-width:360px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">
+                {{ doc.summary }}
+              </div>
+              {% endif %}
+            </td>
+            <td><span class="badge-category">{{ doc.category.name }}</span></td>
+            <td style="font-size:.85rem;">{{ doc.uploader.username }}</td>
+            <td style="font-size:.82rem;color:var(--text-muted);">
+              {{ doc.upload_date.strftime('%d %b %Y') }}
+            </td>
+            <td class="text-end">
+              <div class="d-flex gap-2 justify-content-end">
+                <a href="{{ url_for('main.document_detail', doc_id=doc.id) }}"
+                   class="btn btn-outline-muted btn-sm" title="View">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{{ url_for('main.edit_document', doc_id=doc.id) }}"
+                   class="btn btn-outline-muted btn-sm" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-search d-block"></i>
+      <h5>No documents found</h5>
+      <p>Try different keywords or broaden the category filter.</p>
+    </div>
+    {% endif %}
+  </div>
+
+{% else %}
+<div class="empty-state" style="background:#fff;border:1px solid var(--cream-dark);border-radius:12px;">
+  <i class="bi bi-search d-block"></i>
+  <h5>Enter a keyword to search</h5>
+  <p>Search across all document titles and summaries in the archive.</p>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Edit — {{ document.title }} — LegalDoc Archive{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Edit Document</h1>
+    <div class="page-subtitle">Modifying record #{{ document.id }}</div>
+  </div>
+  <a href="{{ url_for('main.document_detail', doc_id=document.id) }}" class="btn btn-outline-muted">
+    <i class="bi bi-arrow-left me-1"></i> Cancel
+  </a>
+</div>
+
+<div class="row">
+  <div class="col-lg-7">
+    <div class="form-card">
+      <form action="{{ url_for('main.edit_document', doc_id=document.id) }}"
+            method="POST" enctype="multipart/form-data">
+
+        <!-- Title -->
+        <div class="mb-4">
+          <label class="form-label" for="title">
+            <i class="bi bi-type me-1"></i>Document Title <span class="text-danger">*</span>
+          </label>
+          <input type="text" id="title" name="title" class="form-control"
+                 value="{{ document.title }}" required />
+        </div>
+
+        <!-- Category -->
+        <div class="mb-4">
+          <label class="form-label" for="category_id">
+            <i class="bi bi-folder2 me-1"></i>Legal Category <span class="text-danger">*</span>
+          </label>
+          <select id="category_id" name="category_id" class="form-select" required>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}"
+                {% if cat.id == document.category_id %}selected{% endif %}>
+                {{ cat.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Summary -->
+        <div class="mb-4">
+          <label class="form-label" for="summary">
+            <i class="bi bi-card-text me-1"></i>Summary
+          </label>
+          <textarea id="summary" name="summary" class="form-control" rows="5">{{ document.summary or '' }}</textarea>
+        </div>
+
+        <!-- File Update -->
+        <div class="mb-4">
+          <label class="form-label" for="file">
+            <i class="bi bi-paperclip me-1"></i>Replace Attachment
+            <span style="font-size:.75rem;font-weight:400;color:var(--text-muted);text-transform:none;">(optional)</span>
+          </label>
+
+          {% if document.file_path %}
+          <div style="background:var(--cream);border:1px solid var(--cream-dark);border-radius:7px;padding:10px 14px;margin-bottom:8px;font-size:.85rem;color:var(--text-muted);">
+            <i class="bi bi-file-earmark me-1" style="color:var(--gold);"></i>
+            Current file: <strong>{{ document.file_path }}</strong>
+          </div>
+          {% endif %}
+
+          <input type="file" id="file" name="file" class="form-control"
+                 accept=".pdf,.doc,.docx,.txt" />
+          <div class="form-text" style="font-size:.78rem;color:var(--text-muted);margin-top:6px;">
+            Leave blank to keep the existing file. Accepted: PDF, DOC, DOCX, TXT.
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-flex gap-3 pt-2">
+          <button type="submit" class="btn btn-gold">
+            <i class="bi bi-check-lg me-2"></i>Save Changes
+          </button>
+          <a href="{{ url_for('main.document_detail', doc_id=document.id) }}"
+             class="btn btn-outline-muted">Cancel</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Side info -->
+  <div class="col-lg-5 mt-4 mt-lg-0">
+    <div style="background:#fff;border:1px solid var(--cream-dark);border-radius:12px;padding:24px;">
+      <h6 style="font-family:'Playfair Display',serif;color:var(--navy);margin-bottom:14px;">
+        <i class="bi bi-clock-history text-warning me-2"></i>Record Info
+      </h6>
+      <div style="font-size:.85rem;line-height:2;color:var(--text-muted);">
+        <div><strong style="color:var(--navy);">ID:</strong> #{{ document.id }}</div>
+        <div><strong style="color:var(--navy);">Uploaded:</strong> {{ document.upload_date.strftime('%d %b %Y, %H:%M') }}</div>
+        <div><strong style="color:var(--navy);">By:</strong> {{ document.uploader.username }}</div>
+        <div><strong style="color:var(--navy);">Category:</strong> {{ document.category.name }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

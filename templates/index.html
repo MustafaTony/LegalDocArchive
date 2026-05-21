@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — LegalDoc Archive{% endblock %}
+
+{% block content %}
+<!-- ── Page Header ──────────────────────────────────────────────── -->
+<div class="page-header">
+  <div>
+    <h1>Archive Dashboard</h1>
+    <div class="page-subtitle">Overview of all documents in the legal archive</div>
+  </div>
+  <a href="{{ url_for('main.upload') }}" class="btn btn-gold d-flex align-items-center gap-2">
+    <i class="bi bi-plus-lg"></i> Upload Document
+  </a>
+</div>
+
+<!-- ── Stat Cards ─────────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(13,27,42,.08);">
+        <i class="bi bi-file-earmark-text" style="color:var(--navy);"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ total_docs }}</div>
+        <div class="stat-label">Total Documents</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(201,168,76,.12);">
+        <i class="bi bi-folder2" style="color:var(--gold);"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ total_cats }}</div>
+        <div class="stat-label">Categories</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-4">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(26,107,60,.1);">
+        <i class="bi bi-people" style="color:var(--success);"></i>
+      </div>
+      <div>
+        <div class="stat-value">{{ total_users }}</div>
+        <div class="stat-label">Users</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Document Table ─────────────────────────────────────────────── -->
+<div class="doc-table-wrap">
+  <div class="table-header">
+    <h5><i class="bi bi-archive me-2" style="color:var(--gold);"></i>All Documents</h5>
+    <small class="text-muted">{{ documents|length }} record{% if documents|length != 1 %}s{% endif %}</small>
+  </div>
+
+  {% if documents %}
+  <div class="table-responsive">
+    <table class="table doc-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Uploaded by</th>
+          <th>Date</th>
+          <th>File</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documents %}
+        <tr>
+          <td class="text-muted" style="font-size:.8rem;">{{ doc.id }}</td>
+          <td>
+            <a href="{{ url_for('main.document_detail', doc_id=doc.id) }}" class="doc-title-link">
+              {{ doc.title }}
+            </a>
+            {% if doc.summary %}
+            <div class="text-muted mt-1" style="font-size:.78rem;max-width:340px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">
+              {{ doc.summary }}
+            </div>
+            {% endif %}
+          </td>
+          <td><span class="badge-category">{{ doc.category.name }}</span></td>
+          <td style="font-size:.85rem;">{{ doc.uploader.username }}</td>
+          <td style="font-size:.82rem;color:var(--text-muted);">
+            {{ doc.upload_date.strftime('%d %b %Y') }}
+          </td>
+          <td>
+            {% if doc.file_path %}
+              <span style="color:var(--success);font-size:.82rem;"><i class="bi bi-paperclip me-1"></i>Attached</span>
+            {% else %}
+              <span style="color:var(--text-muted);font-size:.82rem;">—</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <div class="d-flex gap-2 justify-content-end">
+              <a href="{{ url_for('main.document_detail', doc_id=doc.id) }}"
+                 class="btn btn-outline-muted btn-sm" title="View">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a href="{{ url_for('main.edit_document', doc_id=doc.id) }}"
+                 class="btn btn-outline-muted btn-sm" title="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form action="{{ url_for('main.delete_document', doc_id=doc.id) }}" method="POST"
+                    onsubmit="return confirm('Delete \'{{ doc.title }}\'? This cannot be undone.');">
+                <button type="submit" class="btn btn-sm"
+                        style="background:transparent;border:1px solid #fca5a5;color:#c0392b;border-radius:6px;padding:6px 10px;"
+                        title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-archive d-block"></i>
+    <h5>No documents yet</h5>
+    <p>Upload your first legal document to get started.</p>
+    <a href="{{ url_for('main.upload') }}" class="btn btn-gold">
+      <i class="bi bi-plus-lg me-1"></i> Upload Document
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}{{ document.title }} — LegalDoc Archive{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 style="font-size:1.5rem;">Document Details</h1>
+    <div class="page-subtitle">Viewing record #{{ document.id }}</div>
+  </div>
+  <a href="{{ url_for('main.index') }}" class="btn btn-outline-muted">
+    <i class="bi bi-arrow-left me-1"></i> Back to Archive
+  </a>
+</div>
+
+<div class="detail-card">
+  <!-- Header -->
+  <div class="detail-header">
+    <h2>{{ document.title }}</h2>
+    <div class="meta">
+      <i class="bi bi-folder2 me-1"></i>{{ document.category.name }}
+      &ensp;&bull;&ensp;
+      <i class="bi bi-person me-1"></i>{{ document.uploader.username }}
+      &ensp;&bull;&ensp;
+      <i class="bi bi-calendar3 me-1"></i>{{ document.upload_date.strftime('%d %B %Y, %H:%M UTC') }}
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="detail-body">
+    <!-- Meta Row -->
+    <div class="meta-row">
+      <div class="meta-item">
+        <div class="meta-label">Document ID</div>
+        <div class="meta-value">#{{ document.id }}</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Category</div>
+        <div class="meta-value">
+          <span class="badge-category">{{ document.category.name }}</span>
+        </div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Uploaded by</div>
+        <div class="meta-value">{{ document.uploader.username }}</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">Upload Date</div>
+        <div class="meta-value">{{ document.upload_date.strftime('%d %b %Y') }}</div>
+      </div>
+      <div class="meta-item">
+  <div class="meta-label">Attachment</div>
+  <div class="meta-value">
+    {% if document.file_path %}
+      <a href="{{ url_for('main.serve_file', doc_id=document.id) }}"
+         target="_blank"
+         style="color:var(--success);text-decoration:none;">
+        <i class="bi bi-paperclip me-1"></i>{{ document.file_path }}
+      </a>
+    {% else %}
+      <span style="color:var(--text-muted);">No file attached</span>
+    {% endif %}
+  </div>
+</div>
+
+    <!-- Summary -->
+    <div class="mb-4">
+      <div class="meta-label mb-2"><i class="bi bi-card-text me-1"></i>Summary</div>
+      {% if document.summary %}
+        <p style="font-size:.95rem;line-height:1.75;color:var(--text-main);">
+          {{ document.summary }}
+        </p>
+      {% else %}
+        <p style="color:var(--text-muted);font-style:italic;">No summary provided.</p>
+      {% endif %}
+    </div>
+
+    <!-- Actions -->
+    <div class="d-flex gap-3 pt-2 border-top" style="border-color:var(--cream-dark)!important;padding-top:20px;">
+      <a href="{{ url_for('main.edit_document', doc_id=document.id) }}"
+         class="btn btn-navy">
+        <i class="bi bi-pencil me-2"></i>Edit Document
+      </a>
+
+      <form action="{{ url_for('main.delete_document', doc_id=document.id) }}" method="POST"
+            onsubmit="return confirm('Permanently delete \'{{ document.title }}\'? This action cannot be undone.');">
+        <button type="submit" class="btn"
+                style="background:transparent;border:1px solid #fca5a5;color:var(--danger);border-radius:7px;padding:8px 18px;font-weight:600;font-size:.85rem;">
+          <i class="bi bi-trash me-2"></i>Delete
+        </button>
+      </form>
+
+      <a href="{{ url_for('main.index') }}" class="btn btn-outline-muted ms-auto">
+        <i class="bi bi-arrow-left me-1"></i> Back
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

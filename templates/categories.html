@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Categories — LegalDoc Archive{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Legal Categories</h1>
+    <div class="page-subtitle">Browse documents by area of law</div>
+  </div>
+  <a href="{{ url_for('main.index') }}" class="btn btn-outline-muted">
+    <i class="bi bi-arrow-left me-1"></i> Back to Archive
+  </a>
+</div>
+
+<!-- Category icons map -->
+{% set icons = {
+  'Criminal Law':       'bi-shield-exclamation',
+  'Civil Law':          'bi-balance-scale',
+  'Constitutional Law': 'bi-bank',
+  'International Law':  'bi-globe2',
+  'Corporate Law':      'bi-briefcase'
+} %}
+
+{% if categories %}
+<div class="row g-3">
+  {% for cat in categories %}
+  <div class="col-sm-6 col-xl-4">
+    <div class="cat-card">
+      <i class="bi {{ icons.get(cat.name, 'bi-folder2') }} cat-icon"></i>
+      <h5>{{ cat.name }}</h5>
+      <p>{{ cat.description or 'No description available.' }}</p>
+      <div class="d-flex align-items-center justify-content-between">
+        <span style="font-size:.8rem;color:var(--text-muted);">
+          <i class="bi bi-file-earmark-text me-1"></i>
+          {{ cat.documents|length }} document{% if cat.documents|length != 1 %}s{% endif %}
+        </span>
+        <a href="{{ url_for('main.search') }}?category_id={{ cat.id }}"
+           class="btn btn-outline-muted btn-sm"
+           style="font-size:.78rem;">
+          Browse <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <i class="bi bi-folder2 d-block"></i>
+  <h5>No categories found</h5>
+  <p>Categories are seeded automatically when the application starts.</p>
+</div>
+{% endif %}
+{% endblock %}
